@@ -8,6 +8,10 @@ import (
 	"text/template"
 )
 
+type TemplateData struct {
+	Artists []models.Artist
+}
+
 func IndexHandler(w http.ResponseWriter, r *http.Request) {
 	artists := GetArtists()
 	var result []models.Artist
@@ -59,6 +63,10 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 		result = artists
 	}
 
+	data := TemplateData{
+		Artists: result,
+	}
+
 	tmpl := template.Must(template.ParseFiles("./templates/index.html"))
-	tmpl.Execute(w, result)
+	tmpl.Execute(w, data)
 }
