@@ -53,120 +53,68 @@
         <div class="filter-menu">
           <p>Sort by:</p>
           <div class="dropdown-menu">
-            <input type="checkbox" id="toggle-menu" class="menu-enabler">
-            <label for="toggle-menu" class="menu-button">Artist/Band Name</label>
-            {{ range .Name }}
-            <div class="checkbox-item">
-              <label>
-                <input type="checkbox" id="name" name="filters" value="{{ . }}">
-                {{ . }}
-              </label>
+            <input type="checkbox" id="toggle-menu-name" class="menu-enabler">
+            <label for="toggle-menu-name" class="menu-button">Artist/Band Name</label>
+            <div class="menu-content">
+              {{ range .Name }}
+              <div class="checkbox-item">
+                <label>
+                  <input type="checkbox" id="name-{{ . }}" name="filters" value="{{ . }}">
+                  {{ . }}
+                </label>
+              </div>
+              {{ else }}
+              <div class="checkbox-item">
+                <label>
+                  <input type="checkbox" id="name-none" name="filters" value="No artist/band available">
+                  No artist/band available
+                </label>
+              </div>
+              {{ end }}
             </div>
-            {{ else }}
-            <div class="checkbox-item">
-              <label>
-                <input type="checkbox" id="name" name="filters" value="No artist/band available">
-                No artist/band available
-              </label>
-            </div>
-            {{ end }}
-          <div class="dropdown-menu">
-            <input type="checkbox" id="toggle-menu" class="menu-enabler">
-            <label for="toggle-menu" class="menu-button">Members</label>
-            {{ range .Members }}
-            <div class="checkbox-item">
-              <label>
-                <input type="checkbox" id="members" name="filters" value="{{ . }}">
-                {{ . }}
-              </label>
-            </div>
-            {{ else }}
-            <div class="checkbox-item">
-              <label>
-                <input type="checkbox" id="members" name="filters" value="No members available">
-                No members available
-              </label>
-            </div>
-            {{ end }}
           </div>
           <div class="dropdown-menu">
-            <input type="checkbox" id="toggle-menu" class="menu-enabler">
-            <label for="toggle-menu" class="menu-button">Creation Date</label>
-            {{ range .CreationDate }}
-            <div class="checkbox-item">
-              <label>
-                <input type="checkbox" id="creationDate" name="filters" value="{{ . }}">
-                {{ . }}
-              </label>
+            <input type="checkbox" id="toggle-menu-members" class="menu-enabler">
+            <label for="toggle-menu-members" class="menu-button">Members</label>
+            <div class="menu-content">
+              {{ range .Members }}
+              <div class="checkbox-item">
+                <label>
+                  <input type="checkbox" id="members-{{ . }}" name="filters" value="{{ . }}">
+                  {{ . }}
+                </label>
+              </div>
+              {{ else }}
+              <div class="checkbox-item">
+                <label>
+                  <input type="checkbox" id="members-none" name="filters" value="No members available">
+                  No members available
+                </label>
+              </div>
+              {{ end }}
             </div>
-            {{ else }}
-            <div class="checkbox-item">
-              <label>
-                <input type="checkbox" id="creationDate" name="filters" value="No creation date available">
-                No creation date available
-              </label>
-            </div>
-            {{ end }}
           </div>
           <div class="dropdown-menu">
-            <input type="checkbox" id="toggle-menu" class="menu-enabler">
-            <label for="toggle-menu" class="menu-button">First Album</label>
-            {{ range .FirstAlbum }}
-            <div class="checkbox-item">
-              <label>
-                <input type="checkbox" id="album" name="filters" value="{{ . }}">
-                {{ . }}
-              </label>
+            <input type="checkbox" id="toggle-menu-creationDate" class="menu-enabler">
+            <label for="toggle-menu-creationDate" class="menu-button">Creation Date</label>
+            <div class="menu-content">
+              {{ range .CreationDate }}
+              <div class="checkbox-item">
+                <label>
+                  <input type="checkbox" id="creationDate-{{ . }}" name="filters" value="{{ . }}">
+                  {{ . }}
+                </label>
+              </div>
+              {{ else }}
+              <div class="checkbox-item">
+                <label>
+                  <input type="checkbox" id="creationDate-none" name="filters" value="No creation date available">
+                  No creation date available
+                </label>
+              </div>
+              {{ end }}
             </div>
-            {{ else }}
-            <div class="checkbox-item">
-              <label>
-                <input type="checkbox" id="album" name="filters" value="No first album available">
-                No first album available
-              </label>
-            </div>
-            {{ end }}
           </div>
-          {{ range $keys, $values := .ResolvedRelations.DatesLocations }}
-          <div class="dropdown-menu">
-            <input type="checkbox" id="toggle-menu" class="menu-enabler">
-            <label for="toggle-menu" class="menu-button">Concerts Locations</label>
-            {{ range $key := $keys }}
-            <div class="checkbox-item">
-              <label>
-                <input type="checkbox" id="locations" name="filters" value="{{ $key }}">
-                {{ $key }}
-              </label>
-            </div>
-            {{ else }}
-            <div class="checkbox-item">
-              <label>
-                <input type="checkbox" id="locations" name="filters" value="No concerts location available">
-                No concerts location available
-              </label>
-            </div>
-            {{ end }}
-          </div>
-          <div class="dropdown-menu">
-            <input type="checkbox" id="toggle-menu" class="menu-enabler">
-            <label for="toggle-menu" class="menu-button">Concerts Dates</label>
-            {{ range $value := $values }}
-            <div class="checkbox-item">
-              <label>
-                <input type="checkbox" id="dates" name="filters" value="{{ $value }}">
-                {{ $value }}
-              </label>
-            </div>
-            {{ else }}
-            <div class="checkbox-item">
-              <label>
-                <input type="checkbox" id="dates" name="filters" value="No concerts date available">
-                No concerts date available
-              </label>
-            </div>
-            {{ end }}
-          </div>
-          {{ end }}
         </div>
       </div>
     </form>
