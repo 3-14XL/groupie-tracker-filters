@@ -62,6 +62,13 @@
                 {{ .Name }}
               </label>
             </div>
+            {{ else }}
+            <div class="checkbox-item">
+              <label>
+                <input type="checkbox" id="name" name="name" value="No artist/band available">
+                No artist/band available
+              </label>
+            </div>
             {{ end }}
           <div class="dropdown-menu">
             <input type="checkbox" id="toggle-menu" class="menu-enabler">
@@ -73,7 +80,14 @@
                 {{ .Members }}
               </label>
             </div>
+            {{ else }}
             {{ end }}
+            <div class="checkbox-item">
+              <label>
+                <input type="checkbox" id="name" name="members" value="No members available">
+                No members available
+              </label>
+            </div>
           </div>
           <div class="dropdown-menu">
             <input type="checkbox" id="toggle-menu" class="menu-enabler">
@@ -85,7 +99,14 @@
                 {{ .creationDate }}
               </label>
             </div>
+            {{ else }}
             {{ end }}
+            <div class="checkbox-item">
+              <label>
+                <input type="checkbox" id="name" name="members" value="No creation date available">
+                No creation date available
+              </label>
+            </div>
           </div>
           <div class="dropdown-menu">
             <input type="checkbox" id="toggle-menu" class="menu-enabler">
@@ -97,19 +118,14 @@
                 {{ .FirstAlbum }}
               </label>
             </div>
+            {{ else }}
             {{ end }}
-          </div>
-          <div class="dropdown-menu">
-            <input type="checkbox" id="toggle-menu" class="menu-enabler">
-            <label for="toggle-menu" class="menu-button">Concerts Locations</label>
-            {{ range . }}
             <div class="checkbox-item">
               <label>
-                <input type="checkbox" id="name" name="members" value="{{ .ResolvedRelations.DatesLocations }}">
-                {{ .ResolvedRelations.DatesLocations }}
+                <input type="checkbox" id="name" name="album" value="No first album available">
+                No first album available
               </label>
             </div>
-            {{ end }}
           </div>
           {{ range $key, $values := .ResolvedRelations.DatesLocations }}
           <div class="dropdown-menu">
@@ -119,6 +135,13 @@
             <div class="checkbox-item">
               <label>
                 <input type="checkbox" id="name" name="members" value="{{ $key }}">
+                {{ $key }}
+              </label>
+            </div>
+            {{ else }}
+            <div class="checkbox-item">
+              <label>
+                <input type="checkbox" id="name" name="members" value="No concerts location available">
                 {{ $key }}
               </label>
             </div>
@@ -132,6 +155,13 @@
               <label>
                 <input type="checkbox" id="name" name="members" value="{{ $value }}">
                 {{ $value }}
+              </label>
+            </div>
+            {{ else }}
+            <div class="checkbox-item">
+              <label>
+                <input type="checkbox" id="name" name="members" value="No concerts date available">
+                No concerts date available
               </label>
             </div>
             {{ end }}
