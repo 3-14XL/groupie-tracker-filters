@@ -50,7 +50,7 @@
             <i class="fa-solid fa-magnifying-glass"></i>
           </button>
         </div>
-        <nav class="filter-menu">
+        <div class="filter-menu">
           <p>Sort by:</p>
           <div class="dropdown-menu">
             <input type="checkbox" id="toggle-menu" class="menu-enabler">
@@ -58,14 +58,14 @@
             {{ range .Name }}
             <div class="checkbox-item">
               <label>
-                <input type="checkbox" id="name" name="name" value="{{ . }}">
+                <input type="checkbox" id="name" name="filters" value="{{ . }}">
                 {{ . }}
               </label>
             </div>
             {{ else }}
             <div class="checkbox-item">
               <label>
-                <input type="checkbox" id="name" name="name" value="No artist/band available">
+                <input type="checkbox" id="name" name="filters" value="No artist/band available">
                 No artist/band available
               </label>
             </div>
@@ -76,18 +76,18 @@
             {{ range .Members }}
             <div class="checkbox-item">
               <label>
-                <input type="checkbox" id="name" name="members" value="{{ . }}">
+                <input type="checkbox" id="members" name="filters" value="{{ . }}">
                 {{ . }}
               </label>
             </div>
             {{ else }}
-            {{ end }}
             <div class="checkbox-item">
               <label>
-                <input type="checkbox" id="name" name="members" value="No members available">
+                <input type="checkbox" id="members" name="filters" value="No members available">
                 No members available
               </label>
             </div>
+            {{ end }}
           </div>
           <div class="dropdown-menu">
             <input type="checkbox" id="toggle-menu" class="menu-enabler">
@@ -95,18 +95,18 @@
             {{ range .CreationDate }}
             <div class="checkbox-item">
               <label>
-                <input type="checkbox" id="name" name="members" value="{{ . }}">
+                <input type="checkbox" id="creationDate" name="filters" value="{{ . }}">
                 {{ . }}
               </label>
             </div>
             {{ else }}
-            {{ end }}
             <div class="checkbox-item">
               <label>
-                <input type="checkbox" id="name" name="members" value="No creation date available">
+                <input type="checkbox" id="creationDate" name="filters" value="No creation date available">
                 No creation date available
               </label>
             </div>
+            {{ end }}
           </div>
           <div class="dropdown-menu">
             <input type="checkbox" id="toggle-menu" class="menu-enabler">
@@ -114,18 +114,18 @@
             {{ range .FirstAlbum }}
             <div class="checkbox-item">
               <label>
-                <input type="checkbox" id="name" name="album" value="{{ . }}">
+                <input type="checkbox" id="album" name="filters" value="{{ . }}">
                 {{ . }}
               </label>
             </div>
             {{ else }}
-            {{ end }}
             <div class="checkbox-item">
               <label>
-                <input type="checkbox" id="name" name="album" value="No first album available">
+                <input type="checkbox" id="album" name="filters" value="No first album available">
                 No first album available
               </label>
             </div>
+            {{ end }}
           </div>
           {{ range $keys, $values := .ResolvedRelations.DatesLocations }}
           <div class="dropdown-menu">
@@ -134,14 +134,14 @@
             {{ range $key := $keys }}
             <div class="checkbox-item">
               <label>
-                <input type="checkbox" id="name" name="members" value="{{ $key }}">
+                <input type="checkbox" id="locations" name="filters" value="{{ $key }}">
                 {{ $key }}
               </label>
             </div>
             {{ else }}
             <div class="checkbox-item">
               <label>
-                <input type="checkbox" id="name" name="members" value="No concerts location available">
+                <input type="checkbox" id="locations" name="filters" value="No concerts location available">
                 No concerts location available
               </label>
             </div>
@@ -149,18 +149,18 @@
           </div>
           <div class="dropdown-menu">
             <input type="checkbox" id="toggle-menu" class="menu-enabler">
-            <label for="toggle-menu" class="menu-button">Concerts Locations</label>
+            <label for="toggle-menu" class="menu-button">Concerts Dates</label>
             {{ range $value := $values }}
             <div class="checkbox-item">
               <label>
-                <input type="checkbox" id="name" name="members" value="{{ $value }}">
+                <input type="checkbox" id="dates" name="filters" value="{{ $value }}">
                 {{ $value }}
               </label>
             </div>
             {{ else }}
             <div class="checkbox-item">
               <label>
-                <input type="checkbox" id="name" name="members" value="No concerts date available">
+                <input type="checkbox" id="dates" name="filters" value="No concerts date available">
                 No concerts date available
               </label>
             </div>
