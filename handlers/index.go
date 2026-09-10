@@ -34,6 +34,11 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 
 	query := r.URL.Query()
 
+	creationDates := query["creation-date"]
+	firstAlbums := query["first-album"]
+	members := query["members"]
+	locationsFilter := query["location"]
+
 	value, exists := query["search"]
 	if exists {
 		for _, artist := range artists {
@@ -76,11 +81,77 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 		result = artists
 	}
 
+	var filteredResult []models.Artist
+	for _, artist := range result {
+		if len(creationDates) > 0 {
+			match := false
+			for _, date := range creationDates {
+				if strconv.Itoa(artist.CreationDate) == date {
+					match = true
+					break
+				}
+			}
+			if !match {
+				continue
+			}
+		}
+
+		if len(firstAlbums) > 0 {
+			match := false
+			for _, album := range firstAlbums {
+				if artist.FirstAlbum == album {
+					match = true
+					break
+				}
+			}
+			if !match {
+				continue
+			}
+		}
+
+		if len(members) > 0 {
+			match := false
+			for _, memberCount := range members {
+				if strconv.Itoa(len(artist.Members)) == memberCount {
+					match = true
+					break
+				}
+			}
+			if !match {
+				continue
+			}
+		}
+
+		if len(locationsFilter) > 0 {
+			match := false
+			for _, location := range locationsFilter {
+				for _, resolvedLocation := range artist.ResolvedLocations {
+					if resolvedLocation == location {
+						match = true
+						break
+					}
+				}
+				if match {
+					break
+				}
+			}
+			if !match {
+				continue
+			}
+		}
+
+		filteredResult = append(filteredResult, artist)
+	}
+
+	if len(filteredResult) == 0 && (len(creationDates) == 0 && len(firstAlbums) == 0 && len(members) == 0 && len(locationsFilter) == 0) {
+		filteredResult = result
+	}
+
 	tmpl := template.Must(template.New("index.html").Funcs(template.FuncMap{
 		"seq": seq,
 	}).ParseFiles("./templates/index.html"))
 	tmpl.Execute(w, indexPageData{
-		Artists:     result,
+		Artists:     filteredResult,
 		Suggestions: artists,
 		MaxMembers:  maxMembers,
 	})

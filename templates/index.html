@@ -52,10 +52,10 @@
               Creation Date
             </div>
             <div class="menu-content">
-              {{ range .Artists }}
+              {{ range .Suggestions }}
                 <div class="checkbox-item">
                   <label>
-                    <input type="checkbox" id="name-{{ .CreationDate }}" name="names-filter" value="{{ .CreationDate }}" />
+                    <input type="checkbox" id="name-{{ .CreationDate }}" name="creation-date" value="{{ .CreationDate }}" />
                     <span>{{ .CreationDate }}</span>
                   </label>
                 </div>
@@ -67,10 +67,10 @@
               First Album
             </div>
             <div class="menu-content">
-              {{ range .Artists }}
+              {{ range .Suggestions }}
                 <div class="checkbox-item">
                   <label>
-                    <input type="checkbox" id="name-{{ .FirstAlbum }}" name="names-filter" value="{{ .FirstAlbum }}" />
+                    <input type="checkbox" id="name-{{ .FirstAlbum }}" name="first-album" value="{{ .FirstAlbum }}" />
                     <span>{{ .FirstAlbum }}</span>
                   </label>
                 </div>
@@ -85,7 +85,7 @@
               {{ range $i := seq 1 .MaxMembers }}
                 <div class="checkbox-item">
                   <label>
-                    <input type="checkbox" id="members-{{ $i }}" name="members-filter" value="{{ $i }}" />
+                    <input type="checkbox" id="members-{{ $i }}" name="members" value="{{ $i }}" />
                     <span>{{ $i }} Member{{ if eq $i 1 }}{{ else }}s{{ end }}</span>
                   </label>
                 </div>
@@ -97,11 +97,11 @@
               Concerts Locations
             </div>
             <div class="menu-content">
-              {{ range .Artists }}
+              {{ range .Suggestions }}
               {{ range .ResolvedLocations }}
                 <div class="checkbox-item">
                   <label>
-                    <input type="checkbox" id="name-{{ . }}" name="names-filter" value="{{ . }}" />
+                    <input type="checkbox" id="name-{{ . }}" name="location" value="{{ . }}" />
                     <span>{{ . }}</span>
                   </label>
                 </div>

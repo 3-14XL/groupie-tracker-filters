@@ -145,6 +145,5 @@ func GetArtistByID(id string) (models.Artist, int) {
 	default:
 		return models.Artist{}, 500
 	}
-	fmt.Println(artist)
 	return artist, 200
 }
