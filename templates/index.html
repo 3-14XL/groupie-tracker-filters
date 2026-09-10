@@ -38,169 +38,93 @@
     <form class="search-form">
       <div class="search-nav">
         <div class="search-bar">
-          <input
-            class="search-area"
-            type="search"
-            pattern=".{3,}"
-            list="suggestions"
-            placeholder="Search..."
-            name="search"
-          />
+          <input class="search-area" type="search" pattern=".{3,}" list="suggestions" placeholder="Search..." name="search" />
           <button class="search-button" type="submit">
             <i class="fa-solid fa-magnifying-glass"></i>
           </button>
         </div>
         <div class="filter-menu">
-          <p>Sort by:</p>
+          <p>
+            Filter by:
+          </p>
           <div class="dropdown-menu">
-            <input type="checkbox" id="toggle-menu-name" class="menu-enabler">
-            <label for="toggle-menu-name" class="menu-button">Artist/Band Name</label>
+            <div class="filter-category">
+              Creation Date
+            </div>
             <div class="menu-content">
               {{ range .Artists }}
-              <div class="checkbox-item">
-                <label>
-                  <input type="checkbox" id="name-{{ .Name }}" name="names-filter" value="{{ .Name }}">
-                  {{ .Name }}
-                </label>
-              </div>
-              {{ else }}
-              <div class="checkbox-item">
-                <label>
-                  <input type="checkbox" id="name-none" name="names-filter" value="No artist/band available">
-                  No artist/band available
-                </label>
-              </div>
+                <div class="checkbox-item">
+                  <label>
+                    <input type="checkbox" id="name-{{ .CreationDate }}" name="names-filter" value="{{ .CreationDate }}" />
+                    <span>{{ .CreationDate }}</span>
+                  </label>
+                </div>
               {{ end }}
             </div>
           </div>
           <div class="dropdown-menu">
-            <input type="checkbox" id="toggle-menu-members" class="menu-enabler">
-            <label for="toggle-menu-members" class="menu-button">Members</label>
+            <div class="filter-category">
+              First Album
+            </div>
             <div class="menu-content">
               {{ range .Artists }}
-              {{ range .Members }}
-              <div class="checkbox-item">
-                <label>
-                  <input type="checkbox" id="members-{{ . }}" name="members-filter" value="{{ . }}">
-                  {{ . }}
-                </label>
-              </div>
-              {{ end }}
-              {{ else }}
-              <div class="checkbox-item">
-                <label>
-                  <input type="checkbox" id="members-none" name="members-filter" value="No members available">
-                  No members available
-                </label>
-              </div>
+                <div class="checkbox-item">
+                  <label>
+                    <input type="checkbox" id="name-{{ .FirstAlbum }}" name="names-filter" value="{{ .FirstAlbum }}" />
+                    <span>{{ .FirstAlbum }}</span>
+                  </label>
+                </div>
               {{ end }}
             </div>
           </div>
           <div class="dropdown-menu">
-            <input type="checkbox" id="toggle-menu-creationDate" class="menu-enabler">
-            <label for="toggle-menu-creationDate" class="menu-button">Creation Date</label>
+            <div class="filter-category">
+              Members
+            </div>
+            <div class="menu-content">
+              {{ range $i := seq 1 .MaxMembers }}
+                <div class="checkbox-item">
+                  <label>
+                    <input type="checkbox" id="members-{{ $i }}" name="members-filter" value="{{ $i }}" />
+                    <span>{{ $i }} Member{{ if eq $i 1 }}{{ else }}s{{ end }}</span>
+                  </label>
+                </div>
+              {{ end }}
+            </div>
+          </div>
+          <div class="dropdown-menu">
+            <div class="filter-category">
+              Concerts Locations
+            </div>
             <div class="menu-content">
               {{ range .Artists }}
-              {{ range .CreationDate }}
-              <div class="checkbox-item">
-                <label>
-                  <input type="checkbox" id="creationDate-{{ . }}" name="creationDate-filter" value="{{ . }}">
-                  {{ . }}
-                </label>
-              </div>
+              {{ range .ResolvedLocations }}
+                <div class="checkbox-item">
+                  <label>
+                    <input type="checkbox" id="name-{{ . }}" name="names-filter" value="{{ . }}" />
+                    <span>{{ . }}</span>
+                  </label>
+                </div>
               {{ end }}
-              {{ else }}
-              <div class="checkbox-item">
-                <label>
-                  <input type="checkbox" id="creationDate-none" name="creationDate-filter" value="No creation date available">
-                  No creation date available
-                </label>
-              </div>
               {{ end }}
             </div>
           </div>
-          <div class="dropdown-menu">
-            <input type="checkbox" id="toggle-menu-firstAlbum" class="menu-enabler">
-            <label for="toggle-menu-firstAlbum" class="menu-button">First Album</label>
-            <div class="menu-content">
-              {{ range .Artists }}
-              {{ range .FirstAlbum }}
-              <div class="checkbox-item">
-                <label>
-                  <input type="checkbox" id="firstAlbum-{{ . }}" name="firstAlbum-filter" value="{{ . }}">
-                  {{ . }}
-                </label>
-              </div>
-              {{ end }}
-              {{ else }}
-              <div class="checkbox-item">
-                <label>
-                  <input type="checkbox" id="firstAlbum-none" name="firstAlbum-filter" value="No first album available">
-                  No first album available
-                </label>
-              </div>
-              {{ end }}
-            </div>
-          </div>
-          {{ range .ResolvedRelations.DatesLocations }}
-          <div class="dropdown-menu">
-            <input type="checkbox" id="toggle-menu-concerts" class="menu-enabler">
-            <label for="toggle-menu-concerts" class="menu-button">Concerts Locations</label>
-            <div class="menu-content">
-              {{ range $key, $values := . }}
-              <div class="checkbox-item">
-                <label>
-                  <input type="checkbox" id="locations-{{ $key }}" name="locations-filter" value="{{ $key }}">
-                  {{ $key }}
-                </label>
-              </div>
-              {{ else }}
-              <div class="checkbox-item">
-                <label>
-                  <input type="checkbox" id="locations-none" name="locations-filter" value="No concerts available">
-                  No concerts available
-                </label>
-              </div>
-              {{ end }}
-            </div>
-          </div>
-          <div class="dropdown-menu">
-            <input type="checkbox" id="toggle-menu-concerts" class="menu-enabler">
-            <label for="toggle-menu-concerts" class="menu-button">Concerts Dates</label>
-            <div class="menu-content">
-              {{ range $key, $values := . }}
-              <div class="checkbox-item">
-                <label>
-                  <input type="checkbox" id="dates-{{ $key }}" name="dates-filter" value="{{ $key }}">
-                  {{ $key }}
-                </label>
-              </div>
-              {{ else }}
-              <div class="checkbox-item">
-                <label>
-                  <input type="checkbox" id="dates-none" name="dates-filter" value="No concerts available">
-                  No concerts available
-                </label>
-              </div>
-              {{ end }}
-            </div>
-          </div>
-          {{ end }}  
-        </div>
+         </div>
       </div>
     </form>
-
     <datalist id="suggestions">
-      {{range .}}
+      {{range .Suggestions}}
         <option label="Artist" value="{{.Name}}"></option>
-            {{range .Members}}
-              <option label="Member" value="{{.}}"></option>
-            {{end}}
+        {{range .Members}}
+          <option label="Member" value="{{.}}"></option>
+        {{end}}
+        {{range .ResolvedLocations}}
+          <option label="Location" value="{{.}}"></option>
+        {{end}}
       {{end}}
     </datalist>
-
     <main>
-      {{range .}}
+        {{range .Artists}}
       <a class="card" href="/artist/{{.ID}}">
         <img class="card-image" src="{{.Image}}" alt="{{.Name}}" />
         <p class="card-text">{{.Name}}</p>

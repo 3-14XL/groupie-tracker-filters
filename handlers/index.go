@@ -8,8 +8,10 @@ import (
 	"text/template"
 )
 
-type TemplateData struct {
-	Artists []models.Artist
+type indexPageData struct {
+	Artists     []models.Artist
+	Suggestions []models.Artist
+	MaxMembers  int
 }
 
 func IndexHandler(w http.ResponseWriter, r *http.Request) {
@@ -17,13 +19,24 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 	var result []models.Artist
 
 	locations := GetLocations()
+	for i := range artists {
+		if artists[i].ID-1 < len(locations) {
+			artists[i].ResolvedLocations = locations[artists[i].ID-1].Locations
+		}
+	}
+
+	maxMembers := 0
+	for _, artist := range artists {
+		if len(artist.Members) > maxMembers {
+			maxMembers = len(artist.Members)
+		}
+	}
 
 	query := r.URL.Query()
 
 	value, exists := query["search"]
 	if exists {
 		for _, artist := range artists {
-			artist.ResolvedLocations = locations[artist.ID-1].Locations
 			if strings.Contains(strings.ToLower(artist.Name), strings.ToLower(value[0])) {
 				result = append(result, artist)
 				continue
@@ -63,10 +76,20 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 		result = artists
 	}
 
-	data := TemplateData{
-		Artists: result,
-	}
+	tmpl := template.Must(template.New("index.html").Funcs(template.FuncMap{
+		"seq": seq,
+	}).ParseFiles("./templates/index.html"))
+	tmpl.Execute(w, indexPageData{
+		Artists:     result,
+		Suggestions: artists,
+		MaxMembers:  maxMembers,
+	})
+}
 
-	tmpl := template.Must(template.ParseFiles("./templates/index.html"))
-	tmpl.Execute(w, data)
+func seq(start, end int) []int {
+	result := make([]int, end-start+1)
+	for i := range result {
+		result[i] = start + i
+	}
+	return result
 }

@@ -9,7 +9,7 @@
     height: auto;
     width: auto;
     align-items: center;
-    z-index: 5;
+    z-index: 7;
 }
 
 .search-nav {
@@ -86,6 +86,16 @@
     transition: 0.2s;
     -webkit-transition: 0.2s;
 }
+
+#suggestions {
+    display: none;
+}
+
+/*******************
+ * Filters Section *
+ *******************/
+
+/* General */
 .filter-menu {
     display: flex;
     flex-wrap: wrap;
@@ -106,14 +116,19 @@
     text-decoration: none;
     color: inherit;
 }
+
+/* Filters Categories */
+.filter-menu p {
+    padding-left: 1vw;
+}
+
 .filter-menu input[type="radio"] {
     position: absolute;
     opacity: 0;
     height: 0;
     width: 0;
 }
-.filter-menu label {
-    display: inline-block;
+.filter-category {
     padding: 1vw 2vw;
     border-radius: 10vw;
     user-select: none;
@@ -124,59 +139,60 @@
 
     background-color: transparent;
 }
-.filter-menu label:hover {
+.filter-category:hover, .filter-category .menu-content:hover ~ .filter-category {
     background-color: rgb(var(--hotpink));
 }
-.filter-menu input[type="radio"]:checked + label {
+
+.dropdown-menu .menu-content {
+    display: none !important;
+}
+
+.filter-category:hover ~ .menu-content, .menu-content:hover {
+    display: block !important;
+}
+
+/* Dropdown Menus */
+.dropdown-menu {
+    position: relative;
+    display: inline-block;
+}
+
+.menu-content {
+    position: absolute;
+    padding: 1vw;
+    min-width: 160px;
+    box-shadow: 0 2vw 3vw rgba(var(--black),0.2);
+    border-radius: none;
+
+    text-align: left;
+
+    background-color: white;
+
+    z-index: 1;
+}
+.dropdown-menu .menu-content:hover + .dropdown-menu .filter-category {
     color: rgb(var(--bluepurple));
 
     background-color: rgb(var(--whitesmoke));
 }
 
-#suggestions {
-    display: none;
-}
+.checkbox-item {
+    display: flex;
+    gap: 0.5vw;
 
-/*******************
- * Filters Section *
- *******************/
+    align-items: flex-start;
+}
+.checkbox-item label {
+    height: fit-content;
+    cursor:pointer;
 
-.dropdown-menu {
-    position: relative;
-    display: inline-block;
+    color: rgb(var(--black));
 }
-  
-.menu-enabler {
-    display: none;
+.checkbox-item input[type="checkbox"] {
+    flex-shrink: 0;
+    margin-top: 0.3vw;
+    cursor:pointer;
 }
-
-.menu-button {
-    display: inline-block;
-    background-color: #f1f1f1;
-    padding: 10px 15px;
-    border: 1px solid #ccc;
-    cursor: pointer;
-    user-select: none;
-}
-
-.menu-content {
-    display: none;
-    position: absolute;
-    background-color: white;
-    min-width: 160px;
-    border: 1px solid #ccc;
-    box-shadow: 0px 8px 16px rgba(0,0,0,0.2);
-    z-index: 1;
-    padding: 10px;
-}
-.menu-content label {
-    display: block;
-    padding: 5px 0;
-    cursor: pointer;
-}  
-.menu-enabler:checked ~ .menu-content {
-    display: block;
-}  
 
 /****************
  * Main Section *
