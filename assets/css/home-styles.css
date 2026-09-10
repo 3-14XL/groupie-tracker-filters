@@ -160,17 +160,21 @@
 .menu-content {
     position: absolute;
     padding: 1vw;
-    min-width: 160px;
+    min-width: 10vw;
+    min-height : 0;
+    max-height: 50vh;
+    overflow-y: auto;
+
     box-shadow: 0 2vw 3vw rgba(var(--black),0.2);
     border-radius: none;
 
     text-align: left;
 
-    background-color: white;
+    background-color: rgb(var(--whitesmoke));
 
     z-index: 1;
 }
-.dropdown-menu .menu-content:hover + .dropdown-menu .filter-category {
+.dropdown-menu:has(.menu-content:hover, input[type="checkbox"]:checked) .filter-category {
     color: rgb(var(--bluepurple));
 
     background-color: rgb(var(--whitesmoke));
