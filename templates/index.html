@@ -52,14 +52,18 @@
               Creation Date
             </div>
             <div class="menu-content">
-              {{ range .Suggestions }}
-                <div class="checkbox-item">
-                  <label>
-                    <input type="checkbox" id="name-{{ .CreationDate }}" name="creation-date" value="{{ .CreationDate }}" />
-                    <span>{{ .CreationDate }}</span>
-                  </label>
+                <div class="rangebox-item" data-group-id="1">
+                  <label for="min-range-1">From:</label>
+                  <div class="range-container">
+                    <input type="range" id="min-range-1" min="1955" max="2015" value="1955" class="min-range">
+                  </div>
+                  <span id="min-val">1955</span>
+                  <label for="max-range-1">To:</label>
+                  <div class="range-container">
+                    <input type="range" id="max-range-1" min="1955" max="2015" value="2015" class="max-range">
+                  </div>
+                  <span id="max-val">2015</span>
                 </div>
-              {{ end }}
             </div>
           </div>
           <div class="dropdown-menu">
@@ -67,14 +71,18 @@
               First Album
             </div>
             <div class="menu-content">
-              {{ range .Suggestions }}
-                <div class="checkbox-item">
-                  <label>
-                    <input type="checkbox" id="name-{{ .FirstAlbum }}" name="first-album" value="{{ .FirstAlbum }}" />
-                    <span>{{ .FirstAlbum }}</span>
-                  </label>
+                <div class="rangebox-item" data-group-id="2">
+                    <label for="min-range-2">From:</label>
+                    <div class="range-container">
+                      <input type="range" id="min-range-2" min="1967" max="2018" value="1967" class="min-range">
+                    </div>
+                    <span id="min-val">1967</span>
+                    <label for="max-range-2">To:</label>
+                    <div class="range-container">
+                      <input type="range" id="max-range-2" min="1967" max="2018" value="2018" class="max-range">
+                    </div>
+                    <span id="max-val">2018</span>
                 </div>
-              {{ end }}
             </div>
           </div>
           <div class="dropdown-menu">
@@ -97,19 +105,25 @@
               Concerts Locations
             </div>
             <div class="menu-content">
-              {{ range .Suggestions }}
-              {{ range .ResolvedLocations }}
-                <div class="checkbox-item">
-                  <label>
-                    <input type="checkbox" id="name-{{ . }}" name="location" value="{{ . }}" />
-                    <span>{{ . }}</span>
-                  </label>
+              {{ range $country, $city := .Countries }}
+              <div class="checkbox-item">
+                <label>
+                  <input type="checkbox" class="part-1" id="country-{{ $country }}" name="location-group" value="{{ $country }}" />
+                  <span>{{ $country }}</span>
+                </label>
+                <div class="nested-checkboxes">
+                  {{ range $city }}
+                    <label style="display: block; margin-top: 0.2vw;">
+                      <input type="checkbox" class="part-0" id="city-{{ . }}" name="location" value="{{ . }}" />
+                      <span>{{ . }}</span>
+                    </label>
+                  {{ end }}
                 </div>
-              {{ end }}
+              </div>
               {{ end }}
             </div>
           </div>
-         </div>
+        </div>
       </div>
     </form>
     <datalist id="suggestions">
@@ -151,5 +165,46 @@
         </a>
       </p>
     </footer>
+    <script>
+      document.querySelectorAll('.rangebox-item').forEach(group => {
+        const minRange = group.querySelector('.min-range');
+        const maxRange = group.querySelector('.max-range');
+        const minVal = group.querySelector('[id^="min-val"]');
+        const maxVal = group.querySelector('[id^="max-val"]');
+
+        function updateMinMax() {
+          // Prevent min from exceeding max and max from falling below min
+          if (parseInt(minRange.value) > parseInt(maxRange.value)) {
+            minRange.value = maxRange.value;
+          } else if (parseInt(maxRange.value) < parseInt(minRange.value)) {
+            maxRange.value = minRange.value;
+          }
+          minVal.textContent = minRange.value;
+          maxVal.textContent = maxRange.value;
+
+          // Calculate percentage for the min and max sliders
+          const rangeMaxForMin = minRange.max - minRange.min;
+          const minPercent = ((minRange.value - minRange.min) / rangeMaxForMin) * 100;
+          const rangeMaxForMax = maxRange.max - maxRange.min;
+          const maxPercent = ((maxRange.value - maxRange.min) / rangeMaxForMax) * 100;
+          
+          // Update background colors for range bars
+          minRange.style.background = `linear-gradient(to right, rgb(var(--whitesmoke)) ${minPercent}%, rgb(var(--hotpink)) ${minPercent}%)`;
+          maxRange.style.background = `linear-gradient(to right, rgb(var(--hotpink)) ${maxPercent}%, rgb(var(--whitesmoke)) ${maxPercent}%)`;
+
+          // Update background colors for filter types
+          if (minRange.value !== minRange.defaultValue) { minRange.setAttribute('data-changed', 'true'); } 
+          else { minRange.removeAttribute('data-changed'); }
+          if (maxRange.value !== maxRange.defaultValue) { maxRange.setAttribute('data-changed', 'true'); } 
+          else { maxRange.removeAttribute('data-changed'); }
+        }
+
+        minRange.addEventListener('input', updateMinMax);
+        maxRange.addEventListener('input', updateMinMax);
+
+        // Initial run to apply the colors right from the start
+        updateMinMax();
+      });
+    </script>      
   </body>
 </html>

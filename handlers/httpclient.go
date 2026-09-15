@@ -72,14 +72,12 @@ func GetLocations() []models.Location {
 func GetArtistRelationsByID(id string) (models.Relation, int) {
 	body, _, err := httpClient("https://groupietrackers.herokuapp.com/api/relation/" + id)
 	if err != nil {
-		fmt.Println("HTTP request failed:", err)
 		return models.Relation{}, 500
 	}
 
 	var relation models.Relation
 	err = json.Unmarshal([]byte(body), &relation)
 	if err != nil {
-		fmt.Println("Failed to parse JSON:", err)
 		return models.Relation{}, 500
 	}
 	return relation, 200
@@ -100,50 +98,55 @@ func GetArtistByID(id string) (models.Artist, int) {
 	}
 
 	if err != nil {
-		fmt.Println("Failed to parse JSON:", err)
 		return models.Artist{}, 500
 	}
 
 	artistRelation, status := GetArtistRelationsByID(id)
 	switch status {
 	case 200:
-		artist.ResolvedRelations = artistRelation
-		artist.ResolvedLocations = make([]string, 0, len(artistRelation.DatesLocations))
-		artist.ResolvedConcertDates = make([]string, 0, len(artistRelation.DatesLocations))
-		newMap := make(map[string][]string)
-		for location, dates := range artistRelation.DatesLocations {
-			if location == "" || len(dates) == 0 {
-				fmt.Println("Invalid location or dates:", location, dates)
-				continue
-			}
-
-			originalName := location
-			splittedLocation := strings.Split(location, "-")
-			cityName := splittedLocation[0]
-			splittedCity := strings.Split(cityName, "_")
-
-			for i, word := range splittedCity {
-				splittedCity[i] = strings.Title(word)
-			}
-
-			cityName = strings.Join(splittedCity, " ")
-			splittedLocation[0] = cityName
-			splittedLocation[1] = strings.ToUpper(splittedLocation[1])
-			splittedLocation[1] = strings.Replace(splittedLocation[1], "_", " ", -1)
-			location = strings.Join(splittedLocation, ", ")
-
-			if artist.ResolvedRelations.DatesLocations == nil {
-				artist.ResolvedRelations.DatesLocations = make(map[string][]string)
-			}
-			//artist.ResolvedRelations.DatesLocations[location] = dates
-			newMap[location] = dates
-			delete(artist.ResolvedRelations.DatesLocations, originalName)
-		}
-		artist.ResolvedRelations.DatesLocations = newMap
+		artist.ResolvedRelations.DatesLocations = ClearedLocations(artistRelation, &artist)
 	case 404:
 		return models.Artist{}, 404
 	default:
 		return models.Artist{}, 500
 	}
 	return artist, 200
+}
+
+func ClearedLocations(artistRelation models.Relation, artist *models.Artist) map[string][]string {
+	artist.ResolvedRelations = artistRelation
+	artist.ResolvedLocations = make([]string, 0, len(artistRelation.DatesLocations))
+	artist.ResolvedConcertDates = make([]string, 0, len(artistRelation.DatesLocations))
+
+	newMap := make(map[string][]string)
+	for location, dates := range artist.ResolvedRelations.DatesLocations {
+		if location == "" || len(dates) == 0 {
+			fmt.Println("Invalid location or dates:", location, dates)
+			continue
+		}
+
+		originalName := location
+		splittedLocation := strings.Split(location, "-")
+		cityName := splittedLocation[0]
+		splittedCity := strings.Split(cityName, "_")
+
+		for i, word := range splittedCity {
+			splittedCity[i] = strings.Title(word)
+		}
+
+		cityName = strings.Join(splittedCity, " ")
+		splittedLocation[0] = cityName
+		splittedLocation[1] = strings.ToUpper(splittedLocation[1])
+		splittedLocation[1] = strings.Replace(splittedLocation[1], "_", " ", -1)
+		location = strings.Join(splittedLocation, ", ")
+
+		artist.ResolvedLocations = append(artist.ResolvedLocations, location)
+		artist.ResolvedConcertDates = append(artist.ResolvedConcertDates, dates...)
+
+		newMap[location] = dates
+		delete(artist.ResolvedRelations.DatesLocations, originalName)
+		artist.ResolvedRelations.DatesLocations = newMap
+	}
+
+	return artist.ResolvedRelations.DatesLocations
 }
