@@ -1,7 +1,6 @@
 package handlers
 
 import (
-	"fmt"
 	"groupie-tracker/models"
 	"net/http"
 	"sort"
@@ -46,29 +45,36 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 
 	creationDates := query["creation-date"]
 	firstAlbums := query["first-album"]
+	creationDateMin, hasCreationDateMin := queryInt(query, "creation-date-min")
+	creationDateMax, hasCreationDateMax := queryInt(query, "creation-date-max")
+	firstAlbumMin, hasFirstAlbumMin := queryInt(query, "first-album-min")
+	firstAlbumMax, hasFirstAlbumMax := queryInt(query, "first-album-max")
 	members := query["members"]
-	locationsFilter := query["location, location-group"]
+	locationsFilter := query["location"]
+	if len(locationsFilter) == 0 {
+		locationsFilter = query["location-group"]
+	}
 
-	value, exists := query["search"]
-	if exists {
+	value := query.Get("search")
+	if value != "" {
 		for _, artist := range artists {
-			if strings.Contains(strings.ToLower(artist.Name), strings.ToLower(value[0])) {
+			if strings.Contains(strings.ToLower(artist.Name), strings.ToLower(value)) {
 				result = append(result, artist)
 				continue
 			}
 
-			if strings.ToLower(value[0]) == strconv.Itoa(artist.CreationDate) {
+			if strings.ToLower(value) == strconv.Itoa(artist.CreationDate) {
 				result = append(result, artist)
 				continue
 			}
 
-			if strings.ToLower(value[0]) == artist.FirstAlbum {
+			if strings.ToLower(value) == artist.FirstAlbum {
 				result = append(result, artist)
 				continue
 			}
 
 			for _, member := range artist.Members {
-				if strings.Contains(strings.ToLower(member), strings.ToLower(value[0])) {
+				if strings.Contains(strings.ToLower(member), strings.ToLower(value)) {
 					result = append(result, artist)
 					continue
 				}
@@ -81,7 +87,7 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 						isAlreadyHere = true
 					}
 				}
-				if strings.Contains(strings.ToLower(location), strings.ToLower(value[0])) && !isAlreadyHere {
+				if strings.Contains(strings.ToLower(location), strings.ToLower(value)) && !isAlreadyHere {
 					result = append(result, artist)
 					continue
 				}
@@ -93,6 +99,17 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 
 	var filteredResult []models.Artist
 	for _, artist := range result {
+		if (hasCreationDateMin && artist.CreationDate < creationDateMin) ||
+			(hasCreationDateMax && artist.CreationDate > creationDateMax) {
+			continue
+		}
+
+		firstAlbumYear, hasFirstAlbumYear := albumYear(artist.FirstAlbum)
+		if (hasFirstAlbumMin && (!hasFirstAlbumYear || firstAlbumYear < firstAlbumMin)) ||
+			(hasFirstAlbumMax && (!hasFirstAlbumYear || firstAlbumYear > firstAlbumMax)) {
+			continue
+		}
+
 		if len(creationDates) > 0 {
 			match := false
 			for _, date := range creationDates {
@@ -109,15 +126,11 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 		if len(firstAlbums) > 0 {
 			match := false
 			for _, album := range firstAlbums {
-				splittedAlbumDate := strings.Split(artist.FirstAlbum, "-")
-				if len(splittedAlbumDate) == 3 {
-					albumYear := splittedAlbumDate[2]
-					if albumYear == album {
+				if firstAlbumYear, ok := albumYear(artist.FirstAlbum); ok {
+					if strconv.Itoa(firstAlbumYear) == album {
 						match = true
 						break
 					}
-				} else {
-					fmt.Println("Invalid date format:", artist.FirstAlbum)
 				}
 			}
 			if !match {
@@ -142,7 +155,7 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 			match := false
 			for _, location := range locationsFilter {
 				for _, resolvedLocation := range artist.ResolvedLocations {
-					if strings.EqualFold(resolvedLocation, location) {
+					if strings.EqualFold(resolvedLocation, location) || locationPartMatches(resolvedLocation, location) {
 						match = true
 						break
 					}
@@ -159,7 +172,7 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 		filteredResult = append(filteredResult, artist)
 	}
 
-	if len(filteredResult) == 0 && (len(creationDates) == 0 && len(firstAlbums) == 0 && len(members) == 0 && len(locationsFilter) == 0) {
+	if len(filteredResult) == 0 && (len(creationDates) == 0 && len(firstAlbums) == 0 && len(members) == 0 && len(locationsFilter) == 0 && !hasCreationDateMin && !hasCreationDateMax && !hasFirstAlbumMin && !hasFirstAlbumMax) {
 		filteredResult = result
 	}
 
@@ -203,6 +216,33 @@ func seq(start, end int) []int {
 		result[index] = start + index
 	}
 	return result
+}
+
+func queryInt(query map[string][]string, key string) (int, bool) {
+	value := query[key]
+	if len(value) == 0 {
+		return 0, false
+	}
+	parsed, err := strconv.Atoi(value[0])
+	return parsed, err == nil
+}
+
+func albumYear(firstAlbum string) (int, bool) {
+	parts := strings.Split(firstAlbum, "-")
+	if len(parts) != 3 {
+		return 0, false
+	}
+	year, err := strconv.Atoi(parts[2])
+	return year, err == nil
+}
+
+func locationPartMatches(resolvedLocation, filter string) bool {
+	for _, part := range strings.Split(resolvedLocation, ", ") {
+		if strings.EqualFold(part, filter) {
+			return true
+		}
+	}
+	return false
 }
 
 func sliceContains(slice []string, item string) bool {
