@@ -174,7 +174,7 @@
 
     z-index: 1;
 }
-.dropdown-menu:has(.menu-content:hover, input[type="checkbox"]:checked, input[type="number"][data-changed]) .filter-category {
+.dropdown-menu:has(.menu-content:hover, input[type="checkbox"]:checked, input[type="number"]:not(:placeholder-shown)) .filter-category {
     color: rgb(var(--bluepurple));
     background-color: rgb(var(--whitesmoke));
 }

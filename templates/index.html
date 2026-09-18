@@ -81,7 +81,7 @@
               {{ range $i := seq 1 .MaxMembers }}
                 <div class="checkbox-item">
                   <label>
-                    <input type="checkbox" id="members-{{ $i }}" name="members" value="{{ $i }}" />
+                    <input type="checkbox" id="members-{{ $i }}" name="members" value="{{ $i }}" {{ if index $.SelectedMembers (printf "%d" $i) }}checked{{ end }} />
                     <span>{{ $i }} Member{{ if eq $i 1 }}{{ else }}s{{ end }}</span>
                   </label>
                 </div>
@@ -96,13 +96,13 @@
               {{ range $country, $city := .Countries }}
               <div class="checkbox-item">
                 <label>
-                  <input type="checkbox" class="part-1" id="country-{{ $country }}" name="location-group" value="{{ $country }}" />
+                  <input type="checkbox" class="part-1" id="country-{{ $country }}" name="location-group" value="{{ $country }}" {{ if index $.SelectedLocations $country }}checked{{ end }} />
                   <span>{{ $country }}</span>
                 </label>
                 <div class="nested-checkboxes">
                   {{ range $city }}
                     <label style="display: block; margin-top: 0.2vw;">
-                      <input type="checkbox" class="part-0" id="city-{{ . }}" name="location" value="{{ . }}" />
+                      <input type="checkbox" class="part-0" id="city-{{ . }}" name="location" value="{{ . }}" {{ if index $.SelectedLocations . }}checked{{ end }} />
                       <span>{{ . }}</span>
                     </label>
                   {{ end }}
@@ -153,42 +153,6 @@
         </a>
       </p>
     </footer>
-    <script>
-      document.querySelectorAll('input[type="number"]').forEach(input => {
-        input.addEventListener('input', () => {
-          input.toggleAttribute('data-changed', input.value !== '');
-        });
-      });
-
-      const yearInputs = [
-        document.getElementById('creation-date-min'),
-        document.getElementById('creation-date-max'),
-        document.getElementById('first-album-min'),
-        document.getElementById('first-album-max'),
-      ];
-      const cards = document.querySelectorAll('.card');
-      const cardsContainer = document.querySelector('main');
-
-      function updateYearMatches() {
-        const [creationDateMin, creationDateMax, firstAlbumMin, firstAlbumMax] = yearInputs.map(input => input.valueAsNumber);
-        const hasYearFilter = yearInputs.some(input => input.value !== '');
-
-        cardsContainer.classList.toggle('has-year-filter', hasYearFilter);
-
-        cards.forEach(card => {
-          const creationYear = Number(card.dataset.year);
-          const firstAlbumYear = Number(card.dataset.firstAlbum.split('-').at(-1));
-          const matches =
-            (!Number.isFinite(creationDateMin) || creationYear >= creationDateMin) &&
-            (!Number.isFinite(creationDateMax) || creationYear <= creationDateMax) &&
-            (!Number.isFinite(firstAlbumMin) || firstAlbumYear >= firstAlbumMin) &&
-            (!Number.isFinite(firstAlbumMax) || firstAlbumYear <= firstAlbumMax);
-
-          card.classList.toggle('is-matched', hasYearFilter && matches);
-        });
-      }
-
-      yearInputs.forEach(input => input.addEventListener('input', updateYearMatches));
-    </script>
+    <script src="/assets/js/filters.js"></script>
   </body>
 </html>

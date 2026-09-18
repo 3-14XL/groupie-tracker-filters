@@ -10,15 +10,37 @@ import (
 )
 
 type indexPageData struct {
-	Artists        []models.Artist
-	Countries      map[string][]string
-	DatesLocations map[string][]string
-	MaxMembers     int
-	Relations      []models.Relation
-	Suggestions    []models.Artist
+	Artists           []models.Artist
+	Countries         map[string][]string
+	DatesLocations    map[string][]string
+	MaxMembers        int
+	Relations         []models.Relation
+	Suggestions       []models.Artist
+	SelectedMembers   map[string]bool
+	SelectedLocations map[string]bool
 }
 
 func IndexHandler(w http.ResponseWriter, r *http.Request) {
+	data := buildIndexPageData(r)
+	tmpl := template.Must(template.New("index.html").Funcs(template.FuncMap{
+		"seq": seq,
+	}).ParseFiles("./templates/index.html"))
+	if err := tmpl.Execute(w, data); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+	}
+}
+
+// CardsHandler returns only the cards fragment, so filters can update the grid
+// without forcing the browser to reload the rest of the page.
+func CardsHandler(w http.ResponseWriter, r *http.Request) {
+	data := buildIndexPageData(r)
+	tmpl := template.Must(template.ParseFiles("./templates/cards.html"))
+	if err := tmpl.Execute(w, data); err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+	}
+}
+
+func buildIndexPageData(r *http.Request) indexPageData {
 	artists := GetArtists()
 	var result []models.Artist
 
@@ -56,6 +78,13 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 	locationsFilter := query["location"]
 	if len(locationsFilter) == 0 {
 		locationsFilter = query["location-group"]
+	}
+	selectedLocations := make(map[string]bool)
+	for _, location := range query["location"] {
+		selectedLocations[location] = true
+	}
+	for _, location := range query["location-group"] {
+		selectedLocations[location] = true
 	}
 
 	value := query.Get("search")
@@ -202,15 +231,22 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 		sort.Strings(countriesMap[country])
 	}
 
-	tmpl := template.Must(template.New("index.html").Funcs(template.FuncMap{
-		"seq": seq,
-	}).ParseFiles("./templates/index.html"))
-	tmpl.Execute(w, indexPageData{
-		Artists:     filteredResult,
-		Countries:   countriesMap,
-		MaxMembers:  maxMembers,
-		Suggestions: artists,
-	})
+	return indexPageData{
+		Artists:           filteredResult,
+		Countries:         countriesMap,
+		MaxMembers:        maxMembers,
+		Suggestions:       artists,
+		SelectedMembers:   selectedValues(members),
+		SelectedLocations: selectedLocations,
+	}
+}
+
+func selectedValues(values []string) map[string]bool {
+	selected := make(map[string]bool, len(values))
+	for _, value := range values {
+		selected[value] = true
+	}
+	return selected
 }
 
 func seq(start, end int) []int {

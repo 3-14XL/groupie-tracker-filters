@@ -1,0 +1,6 @@
+{{ range .Artists }}
+<a class="card" href="/artist/{{.ID}}" data-year="{{.CreationDate}}" data-first-album="{{.FirstAlbum}}">
+  <img class="card-image" src="{{.Image}}" alt="{{.Name}}" />
+  <p class="card-text">{{.Name}}</p>
+</a>
+{{ end }}

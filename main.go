@@ -9,6 +9,7 @@ import (
 
 func main() {
 	http.HandleFunc("/", handlers.IndexHandler)
+	http.HandleFunc("/cards", handlers.CardsHandler)
 
 	http.HandleFunc("/artist/", handlers.ArtistHandler)
 
