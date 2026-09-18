@@ -52,17 +52,11 @@
               Creation Date
             </div>
             <div class="menu-content">
-                <div class="rangebox-item" data-group-id="1">
-                  <label for="min-range-1">From:</label>
-                  <div class="range-container">
-                    <input type="range" id="min-range-1" name="creation-date-min" min="1955" max="2015" value="1955" class="min-range">
-                  </div>
-                  <span id="min-val">1955</span>
-                  <label for="max-range-1">To:</label>
-                  <div class="range-container">
-                    <input type="range" id="max-range-1" name="creation-date-max" min="1955" max="2015" value="2015" class="max-range">
-                  </div>
-                  <span id="max-val">2015</span>
+                <div class="datebox-item">
+                  <label for="creation-date-min">From:</label>
+                  <input type="number" id="creation-date-min" name="creation-date-min" min="1955" max="2015" step="1" placeholder="YYYY">
+                  <label for="creation-date-max">To:</label>
+                  <input type="number" id="creation-date-max" name="creation-date-max" min="1955" max="2015" step="1" placeholder="YYYY">
                 </div>
             </div>
           </div>
@@ -71,17 +65,11 @@
               First Album
             </div>
             <div class="menu-content">
-                <div class="rangebox-item" data-group-id="2">
-                    <label for="min-range-2">From:</label>
-                    <div class="range-container">
-                      <input type="range" id="min-range-2" name="first-album-min" min="1963" max="2018" value="1963" class="min-range">
-                    </div>
-                    <span id="min-val">1963</span>
-                    <label for="max-range-2">To:</label>
-                    <div class="range-container">
-                      <input type="range" id="max-range-2" name="first-album-max" min="1963" max="2018" value="2018" class="max-range">
-                    </div>
-                    <span id="max-val">2018</span>
+                <div class="datebox-item">
+                    <label for="first-album-min">From:</label>
+                    <input type="number" id="first-album-min" name="first-album-min" min="1963" max="2018" step="1" placeholder="YYYY">
+                    <label for="first-album-max">To:</label>
+                    <input type="number" id="first-album-max" name="first-album-max" min="1963" max="2018" step="1" placeholder="YYYY">
                 </div>
             </div>
           </div>
@@ -138,8 +126,8 @@
       {{end}}
     </datalist>
     <main>
-        {{range .Artists}}
-      <a class="card" href="/artist/{{.ID}}">
+      {{range .Artists}}
+      <a class="card" href="/artist/{{.ID}}" data-year="{{.CreationDate}}" data-first-album="{{.FirstAlbum}}">
         <img class="card-image" src="{{.Image}}" alt="{{.Name}}" />
         <p class="card-text">{{.Name}}</p>
       </a>
@@ -166,45 +154,41 @@
       </p>
     </footer>
     <script>
-      document.querySelectorAll('.rangebox-item').forEach(group => {
-        const minRange = group.querySelector('.min-range');
-        const maxRange = group.querySelector('.max-range');
-        const minVal = group.querySelector('[id^="min-val"]');
-        const maxVal = group.querySelector('[id^="max-val"]');
-
-        function updateMinMax() {
-          // Prevent min from exceeding max and max from falling below min
-          if (parseInt(minRange.value) > parseInt(maxRange.value)) {
-            minRange.value = maxRange.value;
-          } else if (parseInt(maxRange.value) < parseInt(minRange.value)) {
-            maxRange.value = minRange.value;
-          }
-          minVal.textContent = minRange.value;
-          maxVal.textContent = maxRange.value;
-
-          // Calculate percentage for the min and max sliders
-          const rangeMaxForMin = minRange.max - minRange.min;
-          const minPercent = ((minRange.value - minRange.min) / rangeMaxForMin) * 100;
-          const rangeMaxForMax = maxRange.max - maxRange.min;
-          const maxPercent = ((maxRange.value - maxRange.min) / rangeMaxForMax) * 100;
-          
-          // Update background colors for range bars
-          minRange.style.background = `linear-gradient(to right, rgb(var(--whitesmoke)) ${minPercent}%, rgb(var(--hotpink)) ${minPercent}%)`;
-          maxRange.style.background = `linear-gradient(to right, rgb(var(--hotpink)) ${maxPercent}%, rgb(var(--whitesmoke)) ${maxPercent}%)`;
-
-          // Update background colors for filter types
-          if (minRange.value !== minRange.defaultValue) { minRange.setAttribute('data-changed', 'true'); } 
-          else { minRange.removeAttribute('data-changed'); }
-          if (maxRange.value !== maxRange.defaultValue) { maxRange.setAttribute('data-changed', 'true'); } 
-          else { maxRange.removeAttribute('data-changed'); }
-        }
-
-        minRange.addEventListener('input', updateMinMax);
-        maxRange.addEventListener('input', updateMinMax);
-
-        // Initial run to apply the colors right from the start
-        updateMinMax();
+      document.querySelectorAll('input[type="number"]').forEach(input => {
+        input.addEventListener('input', () => {
+          input.toggleAttribute('data-changed', input.value !== '');
+        });
       });
-    </script>      
+
+      const yearInputs = [
+        document.getElementById('creation-date-min'),
+        document.getElementById('creation-date-max'),
+        document.getElementById('first-album-min'),
+        document.getElementById('first-album-max'),
+      ];
+      const cards = document.querySelectorAll('.card');
+      const cardsContainer = document.querySelector('main');
+
+      function updateYearMatches() {
+        const [creationDateMin, creationDateMax, firstAlbumMin, firstAlbumMax] = yearInputs.map(input => input.valueAsNumber);
+        const hasYearFilter = yearInputs.some(input => input.value !== '');
+
+        cardsContainer.classList.toggle('has-year-filter', hasYearFilter);
+
+        cards.forEach(card => {
+          const creationYear = Number(card.dataset.year);
+          const firstAlbumYear = Number(card.dataset.firstAlbum.split('-').at(-1));
+          const matches =
+            (!Number.isFinite(creationDateMin) || creationYear >= creationDateMin) &&
+            (!Number.isFinite(creationDateMax) || creationYear <= creationDateMax) &&
+            (!Number.isFinite(firstAlbumMin) || firstAlbumYear >= firstAlbumMin) &&
+            (!Number.isFinite(firstAlbumMax) || firstAlbumYear <= firstAlbumMax);
+
+          card.classList.toggle('is-matched', hasYearFilter && matches);
+        });
+      }
+
+      yearInputs.forEach(input => input.addEventListener('input', updateYearMatches));
+    </script>
   </body>
 </html>

@@ -44,12 +44,15 @@ func IndexHandler(w http.ResponseWriter, r *http.Request) {
 	query := r.URL.Query()
 
 	creationDates := query["creation-date"]
-	firstAlbums := query["first-album"]
 	creationDateMin, hasCreationDateMin := queryInt(query, "creation-date-min")
 	creationDateMax, hasCreationDateMax := queryInt(query, "creation-date-max")
+
+	firstAlbums := query["first-album"]
 	firstAlbumMin, hasFirstAlbumMin := queryInt(query, "first-album-min")
 	firstAlbumMax, hasFirstAlbumMax := queryInt(query, "first-album-max")
+
 	members := query["members"]
+
 	locationsFilter := query["location"]
 	if len(locationsFilter) == 0 {
 		locationsFilter = query["location-group"]

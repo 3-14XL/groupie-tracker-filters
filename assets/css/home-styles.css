@@ -174,125 +174,44 @@
 
     z-index: 1;
 }
-.dropdown-menu:has(.menu-content:hover, input[type="checkbox"]:checked, input[type="range"][data-changed="true"]) .filter-category {
+.dropdown-menu:has(.menu-content:hover, input[type="checkbox"]:checked, input[type="number"][data-changed]) .filter-category {
     color: rgb(var(--bluepurple));
     background-color: rgb(var(--whitesmoke));
 }
 
-.checkbox-item, .rangebox-item {
+.checkbox-item, .datebox-item {
     display: flex;
     flex-direction: column;
     gap: 0.5vw;
 
     align-items: flex-start;
 }
-.checkbox-item label,.rangebox-item label {
+.checkbox-item label, .datebox-item label {
     height: fit-content;
     cursor:pointer;
 
     color: rgb(var(--black));
 }
-.checkbox-item span,.rangebox-item span {
+.checkbox-item span, .datebox-item span {
     height: fit-content;
     cursor:pointer;
 
     color: rgb(var(--black));
 }
-.checkbox-item input[type="checkbox"], .rangebox-item input[type="range"] {
+.checkbox-item input[type="checkbox"], .datebox-item input[type="number"] {
     flex-shrink: 0;
     margin-top: 0.3vw;
     cursor:pointer;
 }
 
-.range-wrapper {
-    font-family: sans-serif;
-    width: 320px;
-    margin: 30px auto;
-}
-  
-.range-container {
-    display: flex;
-    position: relative;
-    margin-top: 1.5vw;
-    height: 18px;
+.datebox-item input[type="number"] {
+    box-sizing: border-box;
     width: 100%;
-    align-items: center;
-}
-  
-.range-container input[type="range"] {
-    position: absolute;
-    width: 100%;
-    height: 6px;
-    background: transparent;
-    pointer-events: none;
-    appearance: none;
-    -webkit-appearance: none;
-    margin: 0;
-    padding: 0;
-}
-
-.slider-track {
-    position: absolute;
-    width: 100%;
-    height: 6px;
-    background: rgb(var(--whitesmoke));
+    padding: 0.35rem;
+    border: 1px solid rgb(var(--grey));
     border-radius: 3px;
-    z-index: 0;
-}
-  
-.values {
-    text-align: center;
-    margin-top: 15px;
-    font-weight: bold;
-}
-
-#min-range {
+    color: rgb(var(--black));
     background: rgb(var(--whitesmoke));
-    border-radius: 3px;
-}
-
-.range-container[data-is-initial="true"] #min-range {
-    background: rgb(var(--whitesmoke)) !important;
-    opacity: 0.6;
-}
-
-.range-container[data-is-initial="true"] input[type="range"]::-webkit-slider-thumb {
-    background: rgb(var(--grey)) !important;
-}
-
-/* Chrome */
-.range-container input[type="range"]::-webkit-slider-runnable-track {
-    background: transparent !important;
-    border: none;
-    height: 6px;
-}
-
-/* Chrome / Safari */
-.range-container input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: rgb(var(--hotpink));
-    pointer-events: auto;
-    cursor: pointer;
-    box-shadow: 0 0 3px rgba(var(--black), 0.3);
-    margin-top: -6px;
-    position: relative;
-    z-index: 2;
-}
-
-/* Firefox */
-.range-container input[type="range"]::-moz-range-thumb {
-    width: 18px;
-    height: 18px;
-    border: none;
-    border-radius: 50%;
-    background: rgb(var(--hotpink));
-    pointer-events: auto;
-    cursor: pointer;
-    box-shadow: 0 0 3px rgba(var(--black), 0.3);
 }
 
 /* Cities checkboxes enabling/disabling */
@@ -306,6 +225,10 @@
 
 .part-1 {
     padding-top: 1vw;
+}
+
+main.has-year-filter .card:not(.is-matched) {
+    display: none !important;
 }
 
 /****************
