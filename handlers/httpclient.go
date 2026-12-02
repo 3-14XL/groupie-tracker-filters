@@ -36,7 +36,7 @@ func httpClient(url string) (string, int, error) {
 }
 
 func GetArtists() []models.Artist {
-	body, _, err := httpClient("https://groupietrackers.herokuapp.com/api/artists")
+	body, _, err := httpClient("https://groupietrackers.01edu.ai/api/artists")
 	if err != nil {
 		fmt.Println("HTTP request failed:", err)
 		return []models.Artist{}
@@ -52,7 +52,7 @@ func GetArtists() []models.Artist {
 }
 
 func GetLocations() []models.Location {
-	body, _, err := httpClient("https://groupietrackers.herokuapp.com/api/locations")
+	body, _, err := httpClient("https://groupietrackers.01edu.ai/api/locations")
 	if err != nil {
 		fmt.Println("HTTP request failed:", err)
 		return []models.Location{}
@@ -70,7 +70,7 @@ func GetLocations() []models.Location {
 }
 
 func GetArtistRelationsByID(id string) (models.Relation, int) {
-	body, _, err := httpClient("https://groupietrackers.herokuapp.com/api/relation/" + id)
+	body, _, err := httpClient("https://groupietrackers.01edu.ai/api/relation/" + id)
 	if err != nil {
 		return models.Relation{}, 500
 	}
@@ -84,7 +84,7 @@ func GetArtistRelationsByID(id string) (models.Relation, int) {
 }
 
 func GetArtistByID(id string) (models.Artist, int) {
-	body, _, err := httpClient("https://groupietrackers.herokuapp.com/api/artists/" + id)
+	body, _, err := httpClient("https://groupietrackers.01edu.ai/api/artists/" + id)
 	if err != nil {
 		fmt.Println("HTTP request failed:", err)
 		return models.Artist{}, 500
